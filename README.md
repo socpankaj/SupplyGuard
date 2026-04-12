@@ -12,7 +12,7 @@ SupplyGuard uses a different strategy depending on whether you have a before/aft
 
 | Mode | What it checks | How fast | Best for |
 |---|---|---|---|
-| `full-scan` | **CVEs only** via OSV.dev | < 2 s (single batch HTTP call, no downloads) | New projects, periodic audits |
+| `full-scan` | **CVEs only** via OSV.dev | < 2 s (parallel OSV.dev queries, no downloads) | New projects, periodic audits |
 | `scan` / `ci` | **CVEs + diff behavior** in parallel | 5–15 s (package downloads + CVE lookup overlap) | PR reviews, CI gates |
 
 ### Why different strategies?
@@ -37,8 +37,8 @@ Dependency files
   [ reader.py ]    ── Reads all listed packages and versions
          │
          ▼
-  [ cve.py ]       ── Single batch request to OSV.dev
-         │              Parallel /v1/query calls (8 workers)
+  [ cve.py ]       ── Parallel /v1/query calls to OSV.dev
+         │              Up to 8 workers (ThreadPoolExecutor)
          │              24-hour local cache
          ▼
    INTRODUCED / FIXED / PERSISTENT CVEs per package
@@ -166,6 +166,7 @@ supply-guard scan --base develop    # compare to a different base branch
 supply-guard ci --fail-on high      # exit 1 if HIGH or CRITICAL found
 supply-guard ci --fail-on critical  # exit 1 only on CRITICAL
 supply-guard scan --json            # output results as JSON
+supply-guard scan --workers 4       # limit parallel download threads (default: 6)
 supply-guard -v scan                # verbose / debug logging
 ```
 
@@ -242,7 +243,7 @@ SupplyGuard full-scan (CVE mode) — /home/user/my-project
   With CVEs        : 3
   HIGH             : 1
   MEDIUM           : 2
-  Elapsed          : 1.4s  (single HTTP batch)
+  Elapsed          : 1.4s  (parallel OSV.dev queries)
   Fail threshold   : HIGH
   ACTION: BLOCKED (1 package has CVEs at or above threshold)
 ```
@@ -295,7 +296,7 @@ Analyzing diffs...
 
 ### `full-scan` — CVE-only (fast, zero false positives)
 
-Reads dependency files directly, makes a single batch HTTP call to OSV.dev, and reports known vulnerabilities per package. No package downloading, no heuristic analysis.
+Reads dependency files directly, queries OSV.dev for each package in parallel (up to 8 workers), and reports known vulnerabilities. No package downloading, no heuristic analysis.
 
 - **< 2 seconds** for any number of packages
 - **Zero false positives** — only reports known CVEs with published IDs
