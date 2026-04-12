@@ -1,0 +1,8 @@
+# Normalise line endings to LF in the repo; check out as-is on all platforms
+* text=auto eol=lf
+
+# Force binary files to never be touched
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary

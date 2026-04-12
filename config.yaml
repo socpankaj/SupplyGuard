@@ -1,0 +1,42 @@
+# SupplyGuard configuration file
+# All values can be overridden via CLI flags or environment variables.
+
+# ─── Git ────────────────────────────────────────────────────────────────────
+# Branch to compare against when detecting dependency changes
+base_branch: "main"
+
+# ─── Risk thresholds ────────────────────────────────────────────────────────
+# Minimum risk level that causes a non-zero exit code in CI
+# Options: medium | high | critical
+fail_on: "high"
+
+# ─── Slack alerts ────────────────────────────────────────────────────────────
+# Incoming Webhook URL — leave empty to disable
+# Can also be set via: SUPPLY_GUARD_SLACK_WEBHOOK env var
+slack_webhook: ""
+
+# Risk levels that trigger an alert  (LOW / MEDIUM / HIGH / CRITICAL)
+slack_alert_levels:
+  - HIGH
+  - CRITICAL
+
+# ─── LLM analysis (optional) ─────────────────────────────────────────────────
+# Only invoked for packages with heuristic score >= 5
+# Can also be set via: SUPPLY_GUARD_LLM_BACKEND env var
+llm:
+  # Backend: openai | anthropic | ollama | none
+  backend: "none"
+
+  # Model override (leave empty for default per backend)
+  # openai    → gpt-4o-mini
+  # anthropic → claude-haiku-4-5-20251001
+  # ollama    → llama3
+  model: ""
+
+# ─── Performance ─────────────────────────────────────────────────────────────
+# Number of parallel download workers
+max_workers: 6
+
+# ─── Cache ────────────────────────────────────────────────────────────────────
+# Package cache is stored at ~/.supply_guard/cache/
+# No config needed — managed automatically.
