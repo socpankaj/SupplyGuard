@@ -108,10 +108,13 @@ Git diff
 
 **Requirements:** Python 3.9+, `git` in PATH, `npm` in PATH (for npm package scanning in `scan`/`diff-only` modes)
 
+SupplyGuard is installed directly from GitHub — it is not published on PyPI.
+
+### Option 1 — Clone and install (recommended for local use)
+
 ```bash
-# Clone and install (zero required deps)
 git clone https://github.com/socpankaj/SupplyGuard.git
-cd supply-guard
+cd SupplyGuard
 pip install -e .
 
 # With YAML config file support
@@ -121,6 +124,16 @@ pip install -e ".[yaml]"
 pip install -e ".[openai]"      # OpenAI
 pip install -e ".[anthropic]"   # Anthropic Claude
 pip install -e ".[all]"         # Everything
+```
+
+### Option 2 — Install directly from GitHub (recommended for CI/CD)
+
+```bash
+# Latest from main branch
+pip install git+https://github.com/socpankaj/SupplyGuard.git
+
+# Pin to a specific commit (recommended for reproducible pipelines)
+pip install git+https://github.com/socpankaj/SupplyGuard.git@0bd1bfe
 ```
 
 Verify:
@@ -331,6 +344,8 @@ supply-guard diff-only lodash 4.17.20 4.17.21 npm
 
 ## CI/CD Integration
 
+SupplyGuard integrates into any pipeline via exit codes: `0` = pass, `1` = blocked. No PyPI account or registry needed — install directly from GitHub.
+
 ### GitHub Actions
 
 ```yaml
@@ -350,20 +365,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0          # required for git diff
+          fetch-depth: 0          # required — SupplyGuard needs git history to diff
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install SupplyGuard
-        run: pip install supply-guard
+        run: pip install git+https://github.com/socpankaj/SupplyGuard.git
 
       - name: Scan dependency changes
         env:
           SUPPLY_GUARD_SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
         run: supply-guard ci --fail-on high --base origin/main
 ```
+
+> **Tip:** Pin to a specific commit for fully reproducible pipelines:
+> ```yaml
+> run: pip install git+https://github.com/socpankaj/SupplyGuard.git@0bd1bfe
+> ```
 
 ### GitLab CI
 
@@ -373,7 +393,7 @@ supply-chain-scan:
   image: python:3.12-slim
   before_script:
     - apt-get update -q && apt-get install -y git nodejs npm
-    - pip install supply-guard
+    - pip install git+https://github.com/socpankaj/SupplyGuard.git
   script:
     - supply-guard ci --fail-on high --base origin/main
   rules:
