@@ -1,5 +1,7 @@
 # SupplyGuard
 
+![Tests](https://github.com/socpankaj/SupplyGuard/actions/workflows/tests.yml/badge.svg)
+
 A fast, lightweight CLI tool that protects CI/CD pipelines from malicious dependency updates and known vulnerabilities.
 
 Supports **Python (PyPI)** and **Node.js (npm)** ecosystems. Zero required third-party dependencies.
